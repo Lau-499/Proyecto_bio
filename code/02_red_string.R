@@ -75,3 +75,26 @@ print(head(genes_puente, 10), row.names = FALSE)
 
 write.table(genes_puente, file.path(opt$outdir, "genes_puente.tsv"),
             sep = "\t", quote = FALSE, row.names = FALSE)
+
+# 6. Robustez: quitar el 20% de genes con mas conexiones
+quitar_hubs <- function(red) {
+  n <- round(0.2 * vcount(red))
+  hubs <- order(degree(red), decreasing = TRUE)[1:n]
+  red_sin <- delete_vertices(red, hubs)
+  c(componentes_antes = components(red)$no,
+    componentes_despues = components(red_sin)$no,
+    mayor_componente_antes = max(components(red)$csize),
+    mayor_componente_despues = max(components(red_sin)$csize))
+}
+
+set.seed(123)
+g_aleatoria <- sample_gnm(vcount(g), ecount(g))
+
+robustez <- data.frame(medida = names(quitar_hubs(g)),
+                       red_string = quitar_hubs(g),
+                       red_aleatoria = quitar_hubs(g_aleatoria))
+cat("Robustez (quitando el 20% de genes con mas conexiones):\n")
+print(robustez, row.names = FALSE)
+write.table(robustez, file.path(opt$outdir, "robustez.tsv"),
+            sep = "\t", quote = FALSE, row.names = FALSE)
+
