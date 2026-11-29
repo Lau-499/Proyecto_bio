@@ -8,14 +8,14 @@ Este proyecto de Biología de Sistemas analiza los genes humanos asociados al em
 - Git, Bash, `wget`, R y las herramientas de compilación de Ubuntu.
 - Conexión a internet para instalar los paquetes de R y descargar los datos de HPO y STRING.
 
-Si partes de una instalación de Ubuntu sin las herramientas básicas, ejecuta:
+Si parte de una instalación de Ubuntu sin las herramientas básicas, ejecute:
 
 ```bash
 sudo apt update
 sudo apt install git wget r-base r-base-dev build-essential
 ```
 
-En Windows con WSL, ejecuta los comandos desde la terminal de Ubuntu y clona el repositorio en una carpeta de Ubuntu, por ejemplo dentro de `~`.
+En Windows con WSL, ejecute los comandos desde la terminal de Ubuntu y clone el repositorio en una carpeta de Ubuntu, por ejemplo dentro de `~`.
 
 ## Ejecución desde un clon limpio
 
@@ -48,7 +48,7 @@ cd Proyecto_bio
 | `enrichment/GO_global.csv` | Resultados del enriquecimiento global de procesos biológicos. |
 | `enrichment/GO_clusters_summary.csv`, `enrichment/enrichment_cluster_*.csv` | Resumen y resultados por comunidad cuando hay comunidades de al menos cinco genes. |
 
-Los gráficos de enriquecimiento se generan cuando el análisis correspondiente devuelve términos que superan los filtros del script. Para comprobar que se ejecutaron las etapas principales, busca `red_string.tsv`, `propiedades_red.tsv`, `clusters.tsv` y `enrichment/GO_global.csv` en `results/`. Si falta alguno, revisa la salida de `setup.sh` y `launch.sh` para localizar el error.
+Los gráficos de enriquecimiento se generan cuando el análisis correspondiente devuelve términos que superan los filtros del script. Las etapas principales guardan `red_string.tsv`, `propiedades_red.tsv`, `clusters.tsv` y `enrichment/GO_global.csv` en `results/`. 
 
 ## Fuentes de datos
 
