@@ -59,12 +59,22 @@ write.table(clusters, file.path(opt$outdir, "clusters.tsv"),
             sep = "\t", quote = FALSE, row.names = FALSE)
 
 # 5. Figura de los clusters
+# Cada cluster se dibuja por separado y se coloca en un punto distinto
+grupos <- membership(communities)
+n_grupos <- length(communities)
+layout <- matrix(0, gorder(g), 2)
 set.seed(123)
-layout <- layout_with_fr(g)
+for (i in 1:n_grupos) {
+  nodos <- which(grupos == i)
+  sub <- induced_subgraph(g, nodos)
+  angulo <- 2 * pi * i / n_grupos
+  layout[nodos, ] <- norm_coords(layout_with_fr(sub)) +
+    cbind(rep(2.5 * cos(angulo), length(nodos)), 2.5 * sin(angulo))
+}
 
-pdf(file.path(opt$outdir, "red_clusters.pdf"))
-plot(communities, g, layout = layout, vertex.size = 8,
-     vertex.label.cex = 0.6, main = "Clustering con Louvain")
+pdf(file.path(opt$outdir, "red_clusters.pdf"), width = 10, height = 10)
+plot(communities, g, layout = layout, vertex.size = 6,
+     vertex.label.cex = 0.7, main = "Clustering con Louvain")
 dev.off()
 
 # 6. Comparar la modularidad con redes aleatorias
