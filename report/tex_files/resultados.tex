@@ -1,2 +1,171 @@
 
 \section{Resultados}
+
+\subsection{Genes asociados al fenotipo y construcción de la red de asociaciones proteicas}
+
+Con el fin de obtener el conjunto inicial de genes, se consultó la base de datos HPO para el fenotipo de embarazo ectópico (HP:0031456), que proporcionó un total de 53 genes. Al mapear los símbolos génicos a los identificadores proteicos de STRING, 46 genes (86,8\%) pudieron mapearse, mientras que 7 no se encontraron en la base de datos: \textit{CLXN}, \textit{DNAAF11}, \textit{DNAAF19}, \textit{ODAD1}, \textit{ODAD2}, \textit{ODAD3} y \textit{ODAD4}.
+
+Tras aplicar un umbral de confianza de 800 sobre las asociaciones entre las 46 proteínas mapeadas, la red resultante estuvo formada por 34 nodos y 214 aristas. Los 12 genes mapeados restantes (\textit{BRWD1}, \textit{CFAP221}, \textit{CFAP300}, \textit{CFAP74}, \textit{DAW1}, \textit{LRRC56}, \textit{NEK10}, \textit{OFD1}, \textit{RPGR}, \textit{SPEF2}, \textit{STK36} y \textit{TTC12}) no presentaron ninguna asociación que alcanzara dicho umbral y, por tanto, no quedaron representados en la red. La Figura~\ref{fig:red} muestra la red obtenida, en la que el tamaño de cada nodo es proporcional a su grado.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.75\linewidth]{../results/red_string.pdf}
+	\caption{Red de asociaciones proteicas de los genes asociados al embarazo ectópico (HP:0031456), obtenida con STRING v12.5 y un umbral de confianza de 800. Cada nodo representa una proteína y cada arista una asociación funcional entre dos proteínas. El tamaño de los nodos es proporcional a su grado.}
+	\label{fig:red}
+\end{figure}
+
+\subsection{Propiedades topológicas y robustez de la red}
+
+Para caracterizar la estructura de la red, se calcularon sus principales propiedades topológicas, que se resumen en la Tabla~\ref{tab:propiedades}. La red presentó un grado medio de 12,59 y una densidad de 0,381, por lo que su dispersión fue de 0,619. Estuvo formada por dos componentes conexas: una componente principal de 31 nodos y una segunda componente de 3 nodos (\textit{CCNO}, \textit{FOXJ1} y \textit{MCIDAS}).
+
+\begin{table}[htbp]
+	\caption{Propiedades topológicas de la red de asociaciones proteicas.}
+	\label{tab:propiedades}
+	\centering
+	\begin{tabular}{lr}
+		\hline
+		Propiedad & Valor \\
+		\hline
+		Número de nodos & 34 \\
+		Número de aristas & 214 \\
+		Grado medio & 12,59 \\
+		Densidad & 0,381 \\
+		Dispersión & 0,619 \\
+		Componentes conexas & 2 \\
+		Transitividad global & 0,801 \\
+		Longitud media de camino & 1,85 \\
+		Diámetro & 5 \\
+		Asortatividad por grado & 0,331 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+La transitividad global fue de 0,801. Por otro lado, la longitud media de camino fue de 1,85 y el diámetro de 5, calculados entre los nodos conectados directa o indirectamente. Por último, la asortatividad por grado tomó un valor de 0,331.
+
+Además, se evaluó la robustez de la red eliminando el 20\% de los nodos con mayor grado (7 nodos) y se comparó con una red aleatoria con el mismo número de nodos y aristas. En la red de STRING, el número de componentes conexas se mantuvo en 2 y el tamaño de la componente mayor pasó de 31 a 24 nodos. En la red aleatoria, que partía de una única componente de 34 nodos, el número de componentes se mantuvo en 1 y el tamaño de dicha componente pasó a 27 nodos.
+
+\subsection{Centralidad de los nodos}
+
+Con el objetivo de identificar los nodos con mayor relevancia topológica, se calcularon las centralidades de grado, armónica y de intermediación. La Tabla~\ref{tab:centralidad} recoge los diez genes con mayor grado junto con sus valores de centralidad armónica y de intermediación. El gen con mayor grado fue \textit{DNAI2} (24 conexiones), seguido de \textit{DNAI1} (23), \textit{RSPH4A} (22), y \textit{DNAH5} y \textit{CCDC39} (21 cada uno). Los diez genes con mayor grado presentaron valores de centralidad armónica comprendidos entre 22,37 y 26,42.
+
+\begin{table}[htbp]
+	\caption{Diez genes con mayor grado en la red y sus valores de centralidad armónica (sin normalizar) y de intermediación (normalizada).}
+	\label{tab:centralidad}
+	\centering
+	\begin{tabular}{lrrr}
+		\hline
+		Gen & Grado & C. armónica & C. de intermediación \\
+		\hline
+		\textit{DNAI2} & 24 & 26,42 & 0,0859 \\
+		\textit{DNAI1} & 23 & 25,92 & 0,0478 \\
+		\textit{RSPH4A} & 22 & 25,42 & 0,0326 \\
+		\textit{DNAH5} & 21 & 24,92 & 0,0333 \\
+		\textit{CCDC39} & 21 & 24,92 & 0,0339 \\
+		\textit{DRC2} & 19 & 23,75 & 0,0081 \\
+		\textit{CCDC40} & 19 & 23,75 & 0,0182 \\
+		\textit{RSPH1} & 18 & 23,42 & 0,0096 \\
+		\textit{RSPH9} & 18 & 23,42 & 0,0311 \\
+		\textit{RSPH3} & 17 & 22,37 & 0,0008 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+En cuanto a la centralidad de intermediación, el valor más alto correspondió a \textit{DNAAF4} (0,1194), que presentó un grado de 7. Le siguieron \textit{DNAI2} (0,0859), \textit{DNAAF1} (0,0643), \textit{ZMYND10} (0,0617) y \textit{DNAAF2} (0,0605). Entre los diez genes con mayor intermediación, \textit{DNAAF6} y \textit{SPAG1} tuvieron grados de 3 y 5, respectivamente.
+
+\subsection{Detección de comunidades}
+
+Con el fin de estudiar la organización de la red en grupos de proteínas con mayor conectividad entre sí, se aplicó el algoritmo de Louvain. Este identificó 3 comunidades, de 16, 15 y 3 genes, con una modularidad de 0,192. La Tabla~\ref{tab:comunidades} recoge los genes que componen cada comunidad y la Figura~\ref{fig:clusters} muestra su representación sobre la red.
+
+\begin{table}[htbp]
+	\caption{Comunidades detectadas mediante el algoritmo de Louvain y genes que las componen.}
+	\label{tab:comunidades}
+	\centering
+	\begin{tabular}{clp{0.62\linewidth}}
+		\hline
+		Comunidad & Genes (n) & Genes que la componen \\
+		\hline
+		1 & 16 & \textit{CFAP298, DNAAF1, DNAAF2, DNAAF3, DNAAF4, DNAAF5, DNAAF6, DNAH11, DNAI1, DNAI2, GAS2L2, HYDIN, NME8, RSPH9, SPAG1, ZMYND10} \\
+		2 & 15 & \textit{CCDC39, CCDC40, DNAH1, DNAH5, DNAH7, DNAH9, DNAJB13, DNAL1, DRC1, DRC2, DRC4, NME5, RSPH1, RSPH3, RSPH4A} \\
+		3 & 3 & \textit{CCNO, FOXJ1, MCIDAS} \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.75\linewidth]{../results/red_clusters.pdf}
+	\caption{Comunidades de la red de asociaciones proteicas detectadas mediante el algoritmo de Louvain. Cada área coloreada agrupa los nodos que pertenecen a una misma comunidad. La disposición de los nodos se obtuvo con el algoritmo de Fruchterman-Reingold.}
+	\label{fig:clusters}
+\end{figure}
+
+Para comprobar si la modularidad obtenida era superior a la esperada por azar, se comparó con la de 100 redes aleatorias con el mismo número de nodos y aristas. La modularidad media de estas redes fue de 0,154 y ninguna de ellas (0 de 100) alcanzó o superó el valor de 0,192 de la red original. La Figura~\ref{fig:modularidad} muestra la distribución de las modularidades de las redes aleatorias y el valor de la red original.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.6\linewidth]{../results/modularidad_aleatoria.pdf}
+	\caption{Distribución de la modularidad (Q) de la partición de Louvain en 100 redes aleatorias con el mismo número de nodos y aristas que la red original. El eje horizontal indica el valor de Q y el eje vertical el número de redes. La línea roja señala la modularidad de la red de STRING (Q = 0,192).}
+	\label{fig:modularidad}
+\end{figure}
+
+Por último, se comparó el algoritmo de Louvain con otros seis métodos de detección de comunidades (Tabla~\ref{tab:comparacion}). Los algoritmos de Louvain y Leiden obtuvieron la misma partición, con 3 comunidades y una modularidad de 0,192 (NMI = 1). Fast Greedy detectó 4 comunidades (Q = 0,189; NMI = 0,71) e Infomap 3 comunidades (Q = 0,120; NMI = 0,56). El resto de métodos obtuvieron modularidades inferiores a 0,100: Walktrap (7 comunidades, Q = 0,098), Edge betweenness (16 comunidades, Q = 0,090) y Label propagation (2 comunidades, Q = 0,019).
+
+\begin{table}[htbp]
+	\caption{Comparación de los métodos de detección de comunidades. NMI: información mutua normalizada respecto a la partición de Louvain.}
+	\label{tab:comparacion}
+	\centering
+	\begin{tabular}{lrrr}
+		\hline
+		Método & Comunidades & Modularidad (Q) & NMI \\
+		\hline
+		Louvain & 3 & 0,192 & 1,00 \\
+		Leiden & 3 & 0,192 & 1,00 \\
+		Fast Greedy & 4 & 0,189 & 0,71 \\
+		Infomap & 3 & 0,120 & 0,56 \\
+		Walktrap & 7 & 0,098 & 0,51 \\
+		Edge betweenness & 16 & 0,090 & 0,51 \\
+		Label propagation & 2 & 0,019 & 0,49 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\subsection{Enriquecimiento funcional}
+
+Para caracterizar funcionalmente los genes estudiados, se realizó un análisis de sobrerrepresentación de términos GO de procesos biológicos. En primer lugar, se analizó la lista completa de genes asociados al embarazo ectópico, de los cuales 48 contaban con anotación GO de procesos biológicos y se incluyeron en el análisis. Tras aplicar la corrección de Benjamini-Hochberg, se identificaron 57 términos significativamente enriquecidos, con valores de $p$ ajustado entre $2{,}2 \times 10^{-67}$ y 0,042.
+
+Los diez términos más significativos se recogen en la Tabla~\ref{tab:go} y se representan en la Figura~\ref{fig:dotplot}. Todos ellos estuvieron relacionados con la formación y el movimiento de los cilios, el ensamblaje del axonema y de los brazos de dineína y el movimiento basado en microtúbulos. El término más significativo fue \textit{axoneme assembly} (34 de 48 genes; $p$ ajustado = $2{,}2 \times 10^{-67}$), mientras que los términos \textit{cilium assembly} y \textit{cilium organization} incluyeron cada uno 42 de los 48 genes.
+
+\begin{table}[htbp]
+	\caption{Diez términos GO de procesos biológicos más significativos en el enriquecimiento global. GeneRatio: genes de la lista con el término respecto al total de genes analizados; BgRatio: genes con el término respecto al total del fondo.}
+	\label{tab:go}
+	\centering
+	\footnotesize
+	\begin{tabular}{lp{0.3\linewidth}ccc}
+		\hline
+		ID & Término & GeneRatio & BgRatio & $p$ ajustado \\
+		\hline
+		GO:0035082 & axoneme assembly & 34/48 & 96/18870 & $2{,}2 \times 10^{-67}$ \\
+		GO:0001578 & microtubule bundle formation & 35/48 & 125/18870 & $9{,}1 \times 10^{-66}$ \\
+		GO:0060271 & cilium assembly & 42/48 & 378/18870 & $5{,}9 \times 10^{-64}$ \\
+		GO:0044782 & cilium organization & 42/48 & 407/18870 & $1{,}2 \times 10^{-62}$ \\
+		GO:0003341 & cilium movement & 36/48 & 203/18870 & $2{,}3 \times 10^{-60}$ \\
+		GO:0070286 & axonemal dynein complex assembly & 25/48 & 40/18870 & $1{,}4 \times 10^{-56}$ \\
+		GO:0007018 & microtubule-based movement & 37/48 & 420/18870 & $1{,}3 \times 10^{-50}$ \\
+		GO:0003351 & epithelial cilium movement involved in extracellular fluid movement & 21/48 & 43/18870 & $8{,}2 \times 10^{-44}$ \\
+		GO:0006858 & extracellular transport & 21/48 & 46/18870 & $4{,}8 \times 10^{-43}$ \\
+		GO:0036158 & outer dynein arm assembly & 17/48 & 24/18870 & $3{,}7 \times 10^{-39}$ \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.7\linewidth]{../results/enrichment/GO_global_dotplot.pdf}
+	\caption{Gráfico de puntos de los diez términos GO de procesos biológicos más significativos en el enriquecimiento global. El eje horizontal indica el GeneRatio de cada término, el tamaño de los puntos el número de genes asociados al término y el color el valor de $p$ ajustado.}
+	\label{fig:dotplot}
+\end{figure}
+
+Entre el resto de términos enriquecidos, aparecieron procesos relacionados con la determinación de la simetría izquierda-derecha (\textit{determination of left/right symmetry}; 18 de 48 genes; $p$ ajustado = $7{,}9 \times 10^{-26}$), la motilidad de los espermatozoides (\textit{sperm motility}; 14 de 48 genes; $p$ ajustado = $2{,}5 \times 10^{-18}$) y la circulación del líquido cefalorraquídeo (\textit{cerebrospinal fluid circulation}; 7 de 48 genes; $p$ ajustado = $3{,}4 \times 10^{-14}$). También se identificaron términos relacionados con el desarrollo del sistema respiratorio (\textit{respiratory system development}; 7 de 48 genes; $p$ ajustado = $1{,}2 \times 10^{-5}$), con el desarrollo del corazón ($p$ ajustado entre $2{,}7 \times 10^{-4}$ y 0,030) y con el de órganos del aparato digestivo como el páncreas y el hígado ($p$ ajustado entre 0,008 y 0,037).
+
+A continuación, se realizó el análisis de enriquecimiento por comunidades de Louvain, tomando como fondo los genes de la red. De las 3 comunidades, 2 contaban con al menos cinco genes (las comunidades 1 y 2, de 16 y 15 genes), por lo que la comunidad 3, de 3 genes, no se analizó. En ninguna de las dos comunidades analizadas se obtuvieron términos GO significativos con los umbrales establecidos ($p$ ajustado $< 0{,}05$ y $q < 0{,}2$).
+
+Los resultados anteriores muestran que la red estuvo organizada en tres comunidades con una modularidad superior a la de las redes aleatorias y que el enriquecimiento global se concentró en términos de la función ciliar, mientras que el enriquecimiento por comunidades no arrojó términos significativos. En la sección siguiente se discute el significado biológico de estos hallazgos.
