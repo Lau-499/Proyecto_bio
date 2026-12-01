@@ -14,6 +14,9 @@
 \usepackage[utf8]{inputenc} %unicode support
 %\usepackage[applemac]{inputenc} %applemac support if unicode package fails
 %\usepackage[latin1]{inputenc} %UNIX support if unicode package fails
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{hyperref}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -117,15 +120,31 @@
 	\begin{backmatter}
 	
 		\section*{Abreviaciones}%% if any
-			Indicar lista de abreviaciones mostrando cada acrónimo a que corresponde
+			%Indicar lista de abreviaciones mostrando cada acrónimo a que corresponde
+			\begin{itemize}
+				\item HPO: Human Phenotype Ontology.
+				\item PPI: Protein-Protein Interaction.
+				\item STRING: Search Tool for the Retrieval of Interacting Genes/Proteins.
+				\item GO: Gene Ontology.
+				\item BP: Biological Process.
+				\item ORA: Over-Representation Analysis.
+				\item API: Application Programming Interface.
+				\item TSV: Tab-Separated Values.
+				\item CSV: Comma-Separated Values.
+				\item PCD: Primary Ciliary Dyskinesia.
+			\end{itemize}
 		
 		\section*{Disponibilidad de datos y materiales}%% if any
-			Debéis indicar aquí un enlace a vuestro repositorio de github.
+			%% Debéis indicar aquí un enlace a vuestro repositorio de github.
+			Github de este proyecto: https:\url{https://github.com/Lau-499/Proyecto_bio.git}
 		
 		\section*{Contribución de los autores}
-			Usando las iniciales que habéis definido al comienzo del documento, debeis indicar la contribución al proyecto en el estilo:
-			J.E : Encargado del análisis de coexpresión con R, escritura de resultados; J.R.S : modelado de red con python y automatizado del código, escritura de métodos; ...
-			OJO: que sea realista con los registros que hay en vuestros repositorios de github. 
+			%Usando las iniciales que habéis definido al comienzo del documento, debeis indicar la contribución al proyecto en el estilo:
+			%J.E : Encargado del análisis de coexpresión con R, escritura de resultados; J.R.S : modelado de red con python y automatizado del código, escritura de métodos; ...
+			%OJO: que sea realista con los registros que hay en vuestros repositorios de github. 
+			\begin{itemize}
+				\item L.S.F : Encargada de la coordinación del proyecto, la configuración del entorno computacional y la integración de los scripts mediante los archivos \texttt{setup.sh} y \texttt{launch.sh}, incluyendo la automatización de la descarga de los genes asociados al fenotipo de HPO. Además, encargada de la gestión y documentación del repositorio de GitHub, la búsqueda y revisión bibliográfica y la reacción de la introducción, los objetivos y la metodología del informe científico.
+			\end{itemize}
 		
 		
 		%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
