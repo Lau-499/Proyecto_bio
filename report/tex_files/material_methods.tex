@@ -2,89 +2,75 @@
 
 \subsection{Entorno computacional}
 
-El análisis se llevó a cabo en un entorno Linux, concretamente Ubuntu 24.04.5 LTS. Para el procesamiento de los datos y la realización de los análisis bioinformáticos se utilizó el lenguaje de programación R en su versión 4.3.3.
+El análisis se llevó a cabo en un entorno Linux (Ubuntu 24.04.5 LTS), utilizando el lenguaje de programación R en su versión 4.3.3. Los paquetes necesarios se instalaron a través de los repositorios CRAN y Bioconductor (versión 3.18).
 
-La instalación de los paquetes necesarios se realizó a través de los repositorios CRAN y Bioconductor (versión 3.18). Para facilitar la preparación del entorno y la reproducibilidad del estudio, se desarrolló un script de Bash (\texttt{setup.sh}) encargado de instalar los paquetes en una biblioteca local del proyecto. Asimismo, se utilizó un segundo script (\texttt{launch.sh}) para automatizar la descarga y preparación de los datos, así como la ejecución secuencial de los distintos análisis.
+Para facilitar la reproducibilidad del estudio, se desarrolló un script de Bash (\texttt{setup.sh}) encargado de instalar los paquetes en una biblioteca local del proyecto. Asimismo, se utilizó un segundo script (\texttt{launch.sh}) para automatizar la descarga y preparación de los datos, así como la ejecución de los distintos análisis bioinformáticos.
 
 \subsection{Obtención de genes asociados al fenotipo}
 
 Para la obtención del conjunto inicial de genes se utilizó la base de datos \textit{Human Phenotype Ontology} (HPO) \cite{Gargano2024}, seleccionando el fenotipo correspondiente al embarazo ectópico (HP:0031456).
 
-La descarga de los genes asociados a dicho fenotipo se realizó a través de la API de HPO mediante el comando \texttt{wget}, incluido en el script \texttt{launch.sh}. El archivo obtenido contenía los identificadores de NCBI Gene y los símbolos de los genes asociados al fenotipo.
-
-Posteriormente, se eliminaron los espacios en blanco mediante el comando \texttt{tr}, conservando las tabulaciones que separaban las columnas. Los datos procesados se almacenaron en un archivo en formato TSV (\texttt{genes.tsv}), que se utilizó como entrada para los análisis posteriores.
+Los genes asociados a dicho fenotipo se descargaron mediante la API de HPO, obteniendo sus identificadores de NCBI Gene y sus símbolos génicos. Tras eliminar los espacios en blanco y conservar las tabulaciones entre columnas, los datos se almacenaron en un archivo en formato TSV (\texttt{genes.tsv}), utilizado como entrada para los análisis posteriores.
 
 \subsection{Construcción de la red de asociaciones proteicas}
 
-Para la obtención de las asociaciones funcionales entre las proteínas codificadas por los genes seleccionados, se utilizó la base de datos \textit{STRING} en su versión 12.5 \cite{Szklarczyk2025}, mediante el paquete de R \texttt{STRINGdb} (versión 2.14.3). Se seleccionó la especie \textit{Homo sapiens}, con identificador taxonómico 9606, y se estableció un umbral mínimo de 800 en una escala de 0 a 1000, con el fin de seleccionar asociaciones respaldadas por un elevado nivel de confianza.
+Las asociaciones funcionales entre las proteínas codificadas por los genes seleccionados se obtuvieron de la base de datos STRING (versión 12.5) \cite{Szklarczyk2025}, mediante el paquete de R \texttt{STRINGdb} (versión 2.14.3). Se seleccionó la especie \textit{Homo sapiens}, con identificador taxonómico 9606, y se estableció un umbral mínimo de confianza de 800 en una escala de 0 a 1000.
 
-En primer lugar, se realizó un mapeo de los símbolos génicos obtenidos de HPO a los identificadores proteicos de STRING. Los genes que no pudieron mapearse fueron excluidos de la construcción de la red y almacenados en un archivo independiente. Posteriormente, se obtuvieron las asociaciones entre las proteínas correspondientes a los genes mapeados, conservando la puntuación de confianza asociada a cada una de ellas.
+Los símbolos génicos obtenidos de HPO se mapearon a los identificadores proteicos de STRING. Los genes que no pudieron mapearse se excluyeron de la construcción de la red y se almacenaron en el archivo \texttt{genes\_no\_mapeados.txt}. Se obtuvieron las asociaciones entre las proteínas correspondientes a los genes mapeados, conservando su puntuación de confianza.
 
-Los identificadores proteicos de STRING se sustituyeron por los símbolos génicos originales para facilitar la interpretación de la red. Asimismo, se eliminaron las asociaciones duplicadas y se almacenaron los datos procesados en un archivo en formato TSV (\texttt{red\_string.tsv}). A partir de estas asociaciones se construyó una red no dirigida mediante el paquete \texttt{igraph} (versión 2.3.4), en la que los nodos representan proteínas y las aristas las asociaciones funcionales entre ellas. Los genes mapeados que no presentaron asociaciones con otros genes del conjunto estudiado que cumplieran el umbral establecido no quedaron representados en la red final. Para los análisis topológicos posteriores se consideró una red no ponderada.
+Tras sustituir los identificadores proteicos por los símbolos génicos originales y eliminar las asociaciones duplicadas, los datos se almacenaron en el archivo \texttt{red\_string.tsv}. A partir de estas asociaciones se construyó una red no dirigida mediante el paquete \texttt{igraph} (versión 2.3.4) \cite{Csardi2006}, en la que los nodos representan proteínas y las aristas sus asociaciones funcionales. Los genes mapeados sin asociaciones que cumplieran el umbral establecido dentro del conjunto estudiado no quedaron representados en la red. Para los análisis posteriores se consideró una red no ponderada.
 
-Para la representación gráfica de la red se utilizó el algoritmo de Fruchterman-Reingold, estableciendo el tamaño de los nodos en función de su grado. Además, se fijó una semilla aleatoria de valor 123 para favorecer la reproducibilidad de la representación gráfica.
+La red se representó gráficamente mediante el algoritmo de Fruchterman-Reingold, estableciendo el tamaño de los nodos en función de su grado y fijando una semilla aleatoria de valor 123.
 
 \subsection{Análisis de las propiedades topológicas}
 
-Para estudiar la estructura de la red obtenida, se calcularon diferentes propiedades topológicas usando también el paquete \texttt{igraph} de R \cite{Csardi2006}. Este análisis se llevó a cabo en el script \texttt{03\_propiedades\_clustering.R}.
+Para caracterizar la estructura de la red se calcularon, mediante el paquete \texttt{igraph}, el número de nodos y aristas, el grado medio, la densidad y la dispersión, definida como el complemento de la densidad. Asimismo, se obtuvo el número de componentes conexas, la transitividad global, la longitud media de camino, el diámetro y la asortatividad por grado. Para el cálculo de las distancias se consideraron únicamente los pares de nodos conectados directa o indirectamente. Los valores obtenidos se almacenaron en el archivo \texttt{propiedades\_red.tsv}.
 
-En primer lugar, se determinó el número de nodos y aristas de la red, así como el grado medio, que indica el número medio de conexiones por nodo. También se calculó la densidad, definida como la proporción de aristas existentes respecto al total de aristas posibles, y la dispersión, obtenida como el complemento de la densidad.
+Adicionalmente, se evaluó la robustez de la red frente a la eliminación de los nodos con mayor grado, denominados \textit{hubs}. Para ello, se eliminaron los nodos correspondientes al 20\% de mayor grado, redondeando su número al entero más próximo. Se compararon el número de componentes conexas con el tamaño de la componente conexa mayor antes y después de la eliminación.
 
-Para estudiar la conectividad de la red, se calculó el número de componentes conexas y la transitividad global, que mide la tendencia de los nodos a formar triángulos. Además, se obtuvo la longitud media de camino y el diámetro de la red, considerando únicamente las distancias entre nodos conectados directa o indirectamente.
-
-Por último, se calculó la asortatividad por grado, que permite determinar si los nodos tienden a conectarse con otros nodos de grado similar.
-
-Los valores obtenidos se almacenaron en el archivo \texttt{propiedades\_red.tsv} para su posterior análisis e interpretación.
-
-Adicionalmente, se realizó un análisis de robustez de la red mediante el script \texttt{02\_red\_string.R}, con el objetivo de estudiar cómo afectaba a su conectividad la eliminación de los nodos con mayor grado, denominados \textit{hubs}. Para ello, se eliminaron los nodos correspondientes al 20\% de mayor grado, redondeando el número de nodos a eliminar al entero más próximo. Se calculó el número de componentes conexas y el tamaño de la componente conexa mayor antes y después de la eliminación.
-
-Este mismo procedimiento se aplicó a una red aleatoria con el mismo número de nodos y aristas que la red original, generada mediante la función \texttt{sample\_gnm()} del paquete \texttt{igraph}. Se fijó una semilla aleatoria de valor 123 para la generación de dicha red. Los resultados de la comparación se almacenaron en el archivo \texttt{robustez.tsv}.
+Este procedimiento se aplicó también a una red aleatoria con el mismo número de nodos y aristas que la red original, generada mediante la función \texttt{sample\_gnm()} de \texttt{igraph}, con una semilla aleatoria de valor 123. Los resultados se almacenaron en el archivo \texttt{robustez.tsv}.
 
 \subsection{Análisis de centralidad}
 
-Con el objetivo de identificar los nodos que ocupan posiciones destacadas dentro de la red, se calcularon tres medidas de centralidad mediante el paquete \texttt{igraph}: la centralidad de grado, la armónica y la de intermediación.
+Para identificar los nodos con mayor importancia topológica se calcularon tres medidas de centralidad mediante el paquete \texttt{igraph}: grado, armónica e intermediación.
 
-La centralidad de grado indica el número de conexiones directas que presenta cada nodo, mientras que la centralidad armónica tiene en cuenta las distancias mínimas entre un nodo y el resto de los nodos de la red. Se optó por utilizar la centralidad armónica en lugar de la de cercanía, ya que la red no era conexa. Esta medida permite considerar los nodos no alcanzables sin que estos contribuyan al valor de la centralidad. La centralidad armónica se calculó sin normalizar.
+La centralidad de grado determina el número de conexiones directas de cada nodo, mientras que la centralidad armónica tiene en cuenta las distancias mínimas entre un nodo y el resto de la red. Se optó por utilizar la centralidad armónica en lugar de la de cercanía, porque había componentes desconectados, de forma que los nodos no alcanzables no contribuyeron al valor de la centralidad. La centralidad armónica se calculó sin normalizar.
 
-Una vez calculadas estas dos medidas mediante el script \texttt{03\_propiedades\_clustering.R}, se ordenaron los genes de mayor a menor grado para identificar los diez genes con mayor número de conexiones. Los valores de ambas medidas de centralidad de todos los nodos se almacenaron en el archivo \texttt{centralidad\_genes.tsv} para su posterior análisis.
+Los genes se ordenaron de mayor a menor grado para identificar los diez con mayor número de conexiones. Los valores de ambas medidas se almacenaron en el archivo \texttt{centralidad\_genes.tsv}.
 
-Por otro lado, mediante el script \texttt{02\_red\_string.R}, se calculó la centralidad de intermediación (\textit{betweenness}), que permite identificar los nodos que actúan como intermediarios en los caminos mínimos entre otros nodos de la red. Esta medida se calculó de forma normalizada para cada nodo.
-
-Los valores de intermediación se redondearon a cuatro decimales y se ordenaron de mayor a menor para identificar los diez genes con mayor centralidad de intermediación. Los valores correspondientes a todos los nodos, junto con su grado, se almacenaron en el archivo \texttt{genes\_puente.tsv}.
+También se calculó la centralidad de intermediación (\textit{betweenness}) de forma normalizada, con el fin de identificar los nodos que actúan como intermediarios en los caminos mínimos entre otros nodos de la red. Los valores se redondearon a cuatro decimales y se ordenaron de mayor a menor para identificar los diez genes con mayor intermediación. Los resultados, junto con el grado de cada nodo, se almacenaron en el archivo \texttt{genes\_puente.tsv}.
 
 \subsection{Detección de comunidades}
 
-Para identificar grupos de proteínas con una mayor conectividad entre sí, se aplicó el algoritmo de Louvain mediante el paquete \texttt{igraph}. Este algoritmo permite detectar comunidades dentro de la red mediante la maximización de la modularidad, teniendo en cuenta la estructura y las conexiones de la red \cite{Singlan2025}. La modularidad es una medida que compara las conexiones existentes dentro de las comunidades con las esperadas según un modelo de referencia.
+Para identificar grupos de proteínas con mayor conectividad entre sí, se aplicó el algoritmo de Louvain mediante el paquete \texttt{igraph}. Este algoritmo se basa en la maximización de la modularidad, medida que compara las conexiones existentes dentro de las comunidades con las esperadas según un modelo de referencia \cite{Singlan2025}.
 
-Una vez identificadas las comunidades, se obtuvo el número total de comunidades, el número de nodos pertenecientes a cada una de ellas y la modularidad de la partición obtenida. La asignación de cada gen a su correspondiente comunidad se almacenó en el archivo \texttt{clusters.tsv}, que se utilizó posteriormente para el análisis de enriquecimiento funcional por comunidades.
+Se obtuvo el número de comunidades, su tamaño y la modularidad de la partición. La asignación de cada gen a su comunidad se almacenó en el archivo \texttt{clusters.tsv}, utilizado posteriormente para el enriquecimiento funcional por comunidades. La partición se representó gráficamente mediante el algoritmo de Fruchterman-Reingold.
 
-Asimismo, se realizó una representación gráfica de la red en la que se diferenciaron las comunidades obtenidas, utilizando el algoritmo de Fruchterman-Reingold. Se fijó una semilla aleatoria de valor 123 tanto para la detección de comunidades como para su representación gráfica, con el fin de favorecer la reproducibilidad del análisis.
+Para evaluar la modularidad de la red original respecto a la esperada por azar, se generaron 100 redes aleatorias con el mismo número de nodos y aristas mediante la función \texttt{sample\_gnm()}. Se aplicó el algoritmo de Louvain a cada una de ellas y se calculó la modularidad media de las particiones obtenidas, así como el número de redes cuya modularidad fue igual o superior a la original. La distribución de estos valores se representó mediante un histograma.
 
-Para evaluar si la modularidad obtenida era superior a la esperada en redes aleatorias, se generaron 100 redes con el mismo número de nodos y aristas que la red original mediante la función \texttt{sample\_gnm()}. Se aplicó el algoritmo de Louvain a cada una de estas redes y se calculó la modularidad de las particiones obtenidas. Posteriormente, se obtuvo la modularidad media de las redes aleatorias y se determinó cuántas de ellas presentaban una modularidad igual o superior a la de la red original. Los valores obtenidos se representaron mediante un histograma en el que se indicó la modularidad de la red original.
+Además, se comparó Louvain con otros seis algoritmos de detección de comunidades: Edge betweenness, Walktrap, Fast Greedy, Leiden, Infomap y Label propagation. En el caso de Leiden, se utilizó la modularidad como función objetivo.
 
-Además, se comparó el algoritmo de Louvain con otros seis métodos de detección de comunidades disponibles en el paquete \texttt{igraph}: Edge betweenness, Walktrap, Fast Greedy, Leiden, Infomap y Label propagation. En el caso del algoritmo de Leiden, se utilizó la modularidad como función objetivo.
+Para cada algoritmo se obtuvo el número de comunidades, la modularidad y la información mutua normalizada (NMI) respecto a la partición inicial de Louvain. Esta última medida permitió evaluar la similitud entre las particiones, con valores comprendidos entre 0 y 1, donde 1 indica una coincidencia completa. Los resultados se almacenaron en el archivo \texttt{comparacion\_clustering.tsv}.
 
-Para cada uno de los siete métodos se obtuvo el número de comunidades detectadas y la modularidad de la partición. También se calculó la información mutua normalizada (NMI) respecto a la partición obtenida inicialmente mediante Louvain. Esta medida permite evaluar la similitud entre dos particiones de una misma red, tomando valores entre 0 y 1, donde un valor de 1 indica que ambas particiones son equivalentes.
-
-Se fijó una semilla aleatoria de valor 123 antes de la generación de las redes aleatorias y antes de la comparación de los algoritmos. Los resultados de esta última comparación se almacenaron en el archivo \texttt{comparacion\_clustering.tsv}.
+Se fijó una semilla aleatoria de valor 123 antes de la detección de comunidades mediante Louvain, su representación gráfica, la generación de las redes aleatorias y la comparación de los algoritmos.
 
 \subsection{Análisis de enriquecimiento funcional}
 
-Con el objetivo de identificar los procesos biológicos asociados a los genes estudiados, se realizó un análisis de enriquecimiento funcional mediante el script \texttt{enrichment.R}. Para ello, se utilizó el paquete \texttt{clusterProfiler} (versión 4.10.1) \cite{Wu2021}, junto con la base de datos de anotaciones de genes humanos \texttt{org.Hs.eg.db} (versión 3.18.0) \cite{Carlson2023}.
+Para identificar los procesos biológicos asociados a los genes estudiados, se utilizó el paquete \texttt{clusterProfiler} (versión 4.10.1) \cite{Wu2021}, junto con la base de datos de anotaciones de genes humanos \texttt{org.Hs.eg.db} (versión 3.18.0) \cite{Carlson2023}.
 
-Se llevó a cabo un análisis de sobrerrepresentación (ORA) utilizando los términos de Gene Ontology (GO) correspondientes a la categoría de procesos biológicos (BP). Los genes se identificaron mediante sus símbolos génicos (\texttt{SYMBOL}). Este análisis permite identificar los términos que aparecen en una lista de genes con una frecuencia superior a la esperada por azar, mediante un contraste basado en la distribución hipergeométrica. Para reducir la aparición de falsos positivos debidos a la realización de múltiples contrastes, se aplicó la corrección de Benjamini-Hochberg, estableciendo un umbral de significación de 0,05 para los valores $p$ originales y ajustados, y de 0,2 para los valores $q$.
+Se realizó un análisis de sobrerrepresentación (ORA) de los términos de Gene Ontology (GO) correspondientes a la categoría de procesos biológicos (BP), utilizando los símbolos génicos (\texttt{SYMBOL}) como identificadores. El análisis se basó en un contraste hipergeométrico y se aplicó la corrección de Benjamini-Hochberg para controlar los falsos descubrimientos derivados de los contrastes múltiples. Se estableció un umbral de 0,05 para los valores $p$ originales y ajustados, y de 0,2 para los valores $q$.
 
-En primer lugar, se realizó un análisis de enriquecimiento global utilizando la lista inicial de genes asociados al embarazo ectópico obtenida de HPO. Como población de referencia se empleó el conjunto de genes humanos con las anotaciones GO correspondientes, utilizado por defecto por la función de enriquecimiento.
+En primer lugar, se realizó un enriquecimiento funcional global utilizando la lista inicial de genes obtenida de HPO. Como población de referencia se empleó el conjunto de genes humanos con las anotaciones GO correspondientes, utilizado por defecto por la función de enriquecimiento.
 
-Posteriormente, se realizó un análisis de enriquecimiento por comunidades, seleccionando únicamente aquellas obtenidas mediante el algoritmo de Louvain que contenían al menos cinco genes. En este caso, se utilizaron como población de referencia los genes de la red, con el objetivo de identificar procesos biológicos que pudieran estar especialmente representados en cada comunidad respecto al conjunto de la red.
+Posteriormente, se realizó un enriquecimiento funcional de las comunidades obtenidas mediante Louvain que contenían al menos cinco genes. En este caso, se utilizaron como población de referencia los genes de la red, con el fin de identificar procesos biológicos sobrerrepresentados en cada comunidad respecto al conjunto de la red.
 
-Los resultados de ambos análisis se almacenaron en archivos de formato CSV. Además, mediante el paquete \texttt{enrichplot} (versión 1.22.0) \cite{Yu2023}, se generaron gráficos de puntos en los que se representaron hasta diez términos enriquecidos, siempre que se obtuvieran resultados significativos.
+Los resultados se almacenaron en archivos de formato CSV. Mediante el paquete \texttt{enrichplot} (versión 1.22.0) \cite{Yu2023}, se generaron gráficos de puntos que representaban hasta diez términos enriquecidos cuando se obtuvieron resultados significativos.
 
 En la Figura~\ref{fig:metodologia} se resumen las principales etapas del análisis realizado.
 
 \begin{figure}[htbp]
 	\centering
-	\resizebox{0.95\linewidth}{!}{%
+	\resizebox{0.85\linewidth}{!}{%
 		\begin{tikzpicture}[
 			bloque/.style={
 				rectangle,
